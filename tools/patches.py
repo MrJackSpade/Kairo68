@@ -936,6 +936,21 @@ X68K_CRTC_BEGIN_SAVE = [
 """,),
 ]
 
+# The video controller's BG resolution (m_video.bg_hvres), which spritereg_w sets from the BG H/V-Res
+# register (0x408) and every BG draw reads (which tilemap size, the double-scanned divisor), is not
+# in a saved state. A loaded state kept the value from before the load: a game started from a state
+# right after the app restarts, while the IPL's value still stood, drew its BG layers at the wrong
+# size and scroll (Kairo68#103). The register is in the state, so set it from there after a load, as
+# its write does; states saved by every release load as they did.
+X68K_BG_HVRES_LOAD = [
+    ('src/mame/sharp/x68k_v.cpp',
+     """	std::fill(std::begin(m_video.tile16_dirty), std::end(m_video.tile16_dirty), 1);
+""",
+     """	std::fill(std::begin(m_video.tile16_dirty), std::end(m_video.tile16_dirty), 1);
+	m_video.bg_hvres = m_spritereg[0x408] & 0x1f; // Kairo68#103: as spritereg_w sets it
+""",),
+]
+
 # Measurement counters for x68k_state::screen_update's stages (Kairo68#18): the layer under BG, the
 # graphics pages, BG and sprites, and the per-pixel mix with the text layer. Empty unless the
 # build defines KAIRO68_PERF.
@@ -1646,5 +1661,6 @@ PATCHES = {'x68k-save-state': X68K_SAVE_STATE, 'x68k-sasi-count': X68K_SASI_COUN
            'video-frameskip-step': VIDEO_FRAMESKIP_STEP,
            'ymfm-opm-noise-lfo-state': YMFM_OPM_NOISE_LFO_STATE,
            'x68k-crtc-begin-save': X68K_CRTC_BEGIN_SAVE,
-           'x68k-frame-holds-its-own': X68K_FRAME_HOLDS_ITS_OWN
+           'x68k-frame-holds-its-own': X68K_FRAME_HOLDS_ITS_OWN,
+           'x68k-bg-hvres-load': X68K_BG_HVRES_LOAD
 }

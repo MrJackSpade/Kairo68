@@ -806,6 +806,7 @@ void x68k_state::device_post_load()
 	m_upd72065->set_floppy(m_fdc.floppy[m_fdc.select_drive]);
 	std::fill(std::begin(m_video.tile8_dirty), std::end(m_video.tile8_dirty), 1);
 	std::fill(std::begin(m_video.tile16_dirty), std::end(m_video.tile16_dirty), 1);
+	m_video.bg_hvres = m_spritereg[0x408] & 0x1f; // Kairo68#103: as spritereg_w sets it
 	m_bg0_8->mark_all_dirty();
 	m_bg1_8->mark_all_dirty();
 	m_bg0_16->mark_all_dirty();

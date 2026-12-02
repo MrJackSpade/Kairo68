@@ -179,4 +179,11 @@ if(NOT ANDROID)
     if(WIN32)
         target_link_options(boot_profile PRIVATE -static)
     endif()
+    # Saved states loaded in the same machine and in a fresh one (test/state_relaunch.cpp, Kairo68#103).
+    add_executable(state_relaunch test/state_relaunch.cpp "${CMAKE_CURRENT_LIST_DIR}/../shared/frontend/src/main/cpp/kairo/midi_bytes.cpp"
+        "${CMAKE_CURRENT_LIST_DIR}/../shared/frontend/src/main/cpp/kairo/midi_out.cpp")
+    target_link_libraries(state_relaunch PRIVATE kairo68_core)
+    if(WIN32)
+        target_link_options(state_relaunch PRIVATE -static)
+    endif()
 endif()
